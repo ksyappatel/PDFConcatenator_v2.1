@@ -1,0 +1,228 @@
+================================================================================
+                    PDF CONCATENATOR - FEATURES LIST
+================================================================================
+Version 2.1 (March 31, 2026)
+================================================================================
+
+--------------------------------------------------------------------------------
+                              CORE FEATURES
+--------------------------------------------------------------------------------
+
+1. BATCH PDF PROCESSING
+   • Process multiple ZIP files containing PDFs in one click
+   • Supports ZIP files up to 3 GB in size
+   • Automatically finds and concatenates all PDFs within each ZIP
+   • Creates bookmarks for easy navigation in the output PDF
+   • Preserves original PDF quality and formatting
+
+2. SMART FILE HANDLING
+   • Automatically skips password-protected PDFs
+   • Skips "UsageAgreement.pdf" files
+   • Skips "User Usage Agreement Attachments" folder contents
+   • Handles long file paths gracefully
+   • Attaches non-PDF files as embedded attachments
+
+3. DETAILED EXCEL REPORTS
+    • Report sheet with processing statistics
+   • Pages column - total pages in each output PDF
+    • PDFs List sheet - lists all concatenated PDFs
+    • Attachments List sheet - lists all embedded files
+    • Processing Logs sheet - captures the full run log
+    • RAM Monitoring sheet - snapshots system/app RAM and queue state
+    • Stage timing columns: Unzip / Scan / Merge / Save seconds
+   • Total processing time displayed
+   • Clear error reasons for any failures
+   • Folder name included in report filename (when processing folder)
+
+4. FAILED FILE RECOVERY
+   • Failed ZIP files automatically copied to "failed" subfolder
+   • Preserves original ZIP for retry or manual inspection
+   • Located at: output_folder/failed/
+   • Easy identification and reprocessing of failures
+
+5. REAL-TIME PROGRESS TRACKING
+   • Weighted progress bar showing accurate completion percentage
+   • Live stages: Read PDFs → Merge Pages → Attachments → Bookmarks → Save
+   • Page merge progress logs every 10%
+   • Running elapsed timer displays processing time
+   • "Processed: X | Remaining: Y" counter
+   • Log window with color-coded messages
+   • Summary table updates file-by-file in real-time
+
+6. COLLAPSIBLE UI SECTIONS
+   • "Show Summary" checkbox to expand/collapse summary
+   • "Show Logs" checkbox to expand/collapse logs
+   • Logs auto-scroll pauses when you scroll manually
+   • Summary shows Successful (green) / Failed (red) status
+   • Smart Summary Layout: Completed files at top, processing at bottom
+   • Auto-scroll in summary pauses when user scrolls up
+
+7. USER-FRIENDLY ERROR MESSAGES
+   • Technical errors converted to simple explanations
+   • Examples:
+     "File not found: document.pdf"
+     "PDF is password protected - skipped"
+     "Permission denied - file may be open"
+
+--------------------------------------------------------------------------------
+                 PARALLEL PROCESSING (NEW IN V2.0)
+--------------------------------------------------------------------------------
+
+8. 4-WORKER DUAL-LANE ARCHITECTURE
+   • 2 Primary Workers (Heavy): Process large files (≥200 MB)
+   • 2 Quick Workers (Light): Process small files (<200 MB)
+   • Concurrent processing up to 4 files simultaneously
+   • Smart classification based on file size
+   • Toggle between Multi-Task and Sequential mode
+
+9. RAM BUDGET MANAGEMENT
+   • Total RAM budget: 50% of system memory
+    • Single shared/global RAM pool used by all workers
+    • Automatic memory tracking and allocation from the shared pool
+   • Prevents out-of-memory crashes
+
+10. DYNAMIC QUEUE REBALANCING
+    • Automatically redistributes files between queues
+    • Moves complex files to heavy lane when needed
+    • Optimizes throughput based on current workload
+    • Prevents worker idle time
+
+11. PERFORMANCE MONITOR TAB
+    • Real-time Active Tasks display with file size
+      Format: "T1: filename.zip (52 MB)" 
+    • System RAM usage with color indicators
+    • App memory consumption tracking
+    • RAM Pool usage visualization (shared pool)
+    • Live queue status (Heavy/Light/Done counts)
+    • Processing mode toggle (Multi-Task vs Sequential)
+
+--------------------------------------------------------------------------------
+                    SHARED VM MODE (NEW IN V2.1)
+--------------------------------------------------------------------------------
+
+12. EXCLUSIVE MODE FOR LARGE FILES
+    • Files ≥200 MB trigger exclusive mode by default
+    • Blocks other workers while processing large file
+    • Ensures maximum resources for heavy files
+    • Prevents resource contention on shared VMs
+    • Configurable threshold via config.ini
+
+13. SMART MEMORY ESTIMATION
+    • Files <500 MB: standard 1.2× size estimate
+    • Files ≥500 MB: 5.5× size estimate (accounts for linearization)
+    • Accurate RAM budgeting prevents out-of-memory errors
+
+14. SKIP LINEARIZATION FOR HUGE FILES
+    • Files ≥800 MB skip linearization by default
+    • Avoids 5GB+ RAM spikes during save
+    • Files still fully functional without optimization
+    • Configurable threshold via config.ini (skip_linearize_above_mb)
+
+15. REDUCED RAM BUDGET FOR SHARED VMS
+    • Default 40% system RAM (down from 50%)
+    • Leaves headroom for other VM users
+    • Configurable via global_ram_percent setting
+
+--------------------------------------------------------------------------------
+                         PERFORMANCE FEATURES
+--------------------------------------------------------------------------------
+
+16. OPTIMIZED FOR LARGE FILES
+    • Supports ZIP files up to 3 GB
+    • Extended timeout tiers based on file size:
+      - Under 50 MB: 3 minutes
+      - 50-100 MB: 5 minutes
+      - 100-200 MB: 7 minutes
+      - 200-500 MB: 15 minutes
+      - 500 MB - 1 GB: 25 minutes
+      - 1 GB - 2 GB: 45 minutes
+      - Over 2 GB: 90 minutes
+
+17. ADAPTIVE LINEARIZATION
+    • Files under 50 MB: Fast save (no linearization)
+    • Files 50-800 MB: Full linearization for optimal PDF rendering
+    • Files over 800 MB: Skip linearization (Shared VM Mode)
+    • Saves 30-40% time on small file processing
+
+18. PARALLEL PDF READING
+    • Multi-threaded PDF reading (scales with CPU cores)
+    • Single-pass file scanning (75% faster)
+    • Optimized memory usage for large files
+
+--------------------------------------------------------------------------------
+                           USER INTERFACE
+--------------------------------------------------------------------------------
+
+19. MODERN PROFESSIONAL DESIGN
+    • Clean, minimal interface with blue accent
+    • Two tabs: Main Processing + Performance Monitor
+    • Resizable window (minimum 650x500)
+    • In-app Features and User Guide viewers
+    • Documentation files included for offline reference
+    • Output folder path always visible in status bar
+
+20. EASY FILE SELECTION
+    • Add Files: Select individual ZIP files
+    • Add Folder: Select all ZIP files from a folder
+    • Remembers last used directory
+    • File list displays names and sizes (centered)
+    • Clear button to reset selection
+    • Files selected status with total size shown
+
+21. OUTPUT ORGANIZATION
+    • Output folder created in SAME location as input files
+    • Folder naming: Concatenate_files_MM-DD-YYYY_FolderName
+    • Auto-incrementing suffix (_2, _3) if folder exists
+    • No trailing underscore when folder name is absent
+    • Output folder shown in bottom bar during processing
+    • "Open Output" button always accessible
+
+--------------------------------------------------------------------------------
+                         FOLDERS SKIPPED
+--------------------------------------------------------------------------------
+
+22. FOLDERS AUTOMATICALLY EXCLUDED
+    • User Usage Agreement Attachments
+    • UsageAgreement
+    • Contents of these folders are NOT added to the main PDF
+
+23. FILES AUTOMATICALLY SKIPPED
+    • UsageAgreement.pdf
+    • Password-protected PDFs
+    • Main PDF (used as base, not duplicated)
+
+--------------------------------------------------------------------------------
+                       TECHNICAL FEATURES
+--------------------------------------------------------------------------------
+
+24. SECURITY FEATURES
+    • ZIP Slip prevention (path traversal protection)
+    • Input validation (size, format, magic bytes)
+    • Config injection prevention
+    • Rotating file logger (5 MB, 3 backups)
+    • Audit trail logging
+
+25. ROBUST FOR REMOTE USE
+    • Handles network paths
+    • Graceful error recovery
+    • No file locks on source files
+    • Works on remote desktop sessions
+
+26. STANDALONE EXECUTABLE
+    • Single EXE file (~27 MB)
+    • No Python installation required
+    • No additional dependencies needed
+    • Works on Windows 10/11 64-bit
+    • Portable - works from any folder
+
+--------------------------------------------------------------------------------
+                         KEYBOARD SHORTCUTS
+--------------------------------------------------------------------------------
+
+DELETE    - Remove selected files from list
+ESCAPE    - Stop processing
+CTRL+A    - Select all files in list
+
+================================================================================
+                         END OF DOCUMENT
+================================================================================

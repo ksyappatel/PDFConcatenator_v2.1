@@ -1,0 +1,410 @@
+================================================================================
+                    PDF CONCATENATOR - USER GUIDE
+================================================================================
+Version 2.1 (March 31, 2026)
+================================================================================
+
+
+================================================================================
+                         TABLE OF CONTENTS
+================================================================================
+
+  1. Getting Started
+  2. Adding Files
+  3. Processing Files
+  4. Understanding Output
+  5. Understanding Progress
+  6. Performance Monitor (New in v2.0)
+  7. Shared VM Mode (New in v2.1)
+  8. Error Messages
+  9. Tips and Best Practices
+  10. File Size Limits & Timeouts
+  11. Troubleshooting
+
+
+================================================================================
+                    SECTION 1: GETTING STARTED
+================================================================================
+
+LAUNCHING THE APPLICATION
+-------------------------
+1. Double-click "PDFConcatenator_v2.exe" to start
+2. The main window will appear with:
+   • Title bar: "PDF Concatenation Tool v2.0"
+   • Two tabs: Main Processing + Performance Monitor
+   • Features and User Guide buttons (top right)
+   • Add Files / Add Folder buttons
+   • File list table
+   • Start/Stop buttons
+   • Progress indicators
+   • Log window
+
+
+================================================================================
+                    SECTION 2: ADDING FILES
+================================================================================
+
+OPTION A: ADD INDIVIDUAL FILES
+------------------------------
+1. Click the "Add Files" button
+2. Navigate to the folder containing your ZIP files
+3. Select one or more ZIP files (Ctrl+Click for multiple)
+4. Click "Open" to add them to the queue
+
+OPTION B: ADD ENTIRE FOLDER
+---------------------------
+1. Click "Add Folder" button
+2. Navigate to and select the folder containing ZIP files
+3. Click "Select Folder"
+4. ALL ZIP files in that folder will be added automatically
+
+FILE LIST DISPLAY
+-----------------
+After adding files, you will see:
+• File Name  - Name of each ZIP file
+• Size       - File size in KB or MB
+• Status     - Current status (Pending, Processing, Success, Failed)
+
+SUPPORTED FILE SIZES
+--------------------
+• Maximum ZIP file size: 3 GB
+• Files larger than 3 GB will be skipped with an error
+
+
+================================================================================
+                    SECTION 3: PROCESSING FILES
+================================================================================
+
+PROCESSING MODES (New in v2.0)
+------------------------------
+• Multi-Task Mode (Default): Uses 4 workers in parallel
+  - 2 Primary workers for heavy files (≥200 MB)
+  - 2 Quick workers for light files (<200 MB)
+
+• Sequential Mode: Processes one file at a time
+
+Toggle modes in the Performance Monitor tab.
+
+STARTING PROCESSING
+-------------------
+1. Review your file list to ensure correct files are selected
+2. Click the "Start" button
+3. Monitor progress via:
+   • Elapsed Timer: Shows running time (e.g., "45s", "2m 30s")
+   • Progress Counter: "Processed: 5 | Remaining: 10"
+   • Progress Bar: Visual completion indicator
+   • Log Window: Detailed processing messages
+   • Performance Monitor tab: Live worker status
+
+STOPPING PROCESSING
+-------------------
+• Click "Stop" button to halt processing
+• Press ESCAPE key as shortcut
+• Current file will complete, then processing stops
+
+REMOVING FILES
+--------------
+• Select files in the list and press DELETE to remove
+• Click "Clear" to remove all files from queue
+
+
+================================================================================
+                    SECTION 4: UNDERSTANDING OUTPUT
+================================================================================
+
+OUTPUT FOLDER LOCATION
+----------------------
+The output folder is created in the SAME location as your input files.
+
+Naming Format:
+  Concatenate_files_MM-DD-YYYY_FolderName
+
+Example:
+  C:\Files\Wyoming\Concatenate_files_03-22-2026_Wyoming\
+
+If folder already exists, number increments: _2, _3, etc.
+
+
+OUTPUT FOLDER CONTENTS
+----------------------
+1. CONCATENATED PDFs
+   • One PDF per source ZIP file
+   • Named same as original ZIP (without .zip extension)
+   • Contains:
+     - All PDFs merged together
+     - Bookmarks for each section
+     - Non-PDF files as embedded attachments
+
+2. EXCEL REPORT
+  • File: 00_Report_MM-DD-YYYY_FolderName.xlsx (or your configured pattern)
+  • Sheet 1 - Report: Overall statistics
+  • Sheet 2 - PDFs List: List of merged PDFs
+  • Sheet 3 - Attachments List: List of embedded files
+  • Sheet 4 - Processing Logs: Full run log
+  • Sheet 5 - RAM Monitoring: RAM/queue snapshots
+  • Includes stage timing columns: Unzip / Scan / Merge / Save seconds
+
+3. FAILED FOLDER (New in v2.0)
+   • Location: output_folder/failed/
+   • Contains copies of any ZIP files that failed processing
+   • Preserves original files for retry or inspection
+
+
+================================================================================
+                    SECTION 5: UNDERSTANDING PROGRESS
+================================================================================
+
+PROGRESS BAR STAGES
+-------------------
+The progress bar shows weighted progress through these stages:
+
+  20-35%  : Reading PDFs in parallel
+  35-70%  : Merging pages into output PDF
+  70-75%  : Adding attachments
+  75-80%  : Creating bookmarks
+  80-100% : Saving final PDF (animated)
+
+LOG MESSAGES DURING PROCESSING
+------------------------------
+You'll see detailed progress in the log:
+
+  "Reading 269 PDFs in parallel..."
+  "Read complete: 181,557 pages from 269 PDFs"
+  "Merging pages..."
+  "Merged: 50,000 / 181,557 pages (27%)"
+  "Merged: 100,000 / 181,557 pages (55%)"
+  "Adding 79 attachment(s)..."
+  "Saving PDF (181,998 pages) with linearization..."
+
+ADAPTIVE SAVE
+-------------
+• Small files (<50 MB): "fast save" - no linearization, 33% faster
+• Large files (≥50 MB): "with linearization" - optimized for PDF viewers
+
+Note on PDF quality:
+• Linearization does NOT reduce visual quality. It changes internal PDF structure for faster first-page viewing over slow links.
+
+
+================================================================================
+               SECTION 6: PERFORMANCE MONITOR (NEW IN V2.0)
+================================================================================
+
+ACCESSING PERFORMANCE MONITOR
+-----------------------------
+Click the "⚡ Performance Monitor" tab next to "📄 File Processing" tab.
+
+ACTIVE TASKS SECTION
+--------------------
+Shows real-time status of all 4 workers:
+
+  🔷 Primary (Heavy)
+     T1: filename.zip (52 MB)      Merging
+     T2: another.zip (128 MB)      Saving
+
+  🔶 Quick (Light)
+     T3: small.zip (15 MB)         Reading
+     T4: tiny.zip (8 MB)           Bookmarks
+
+Each task shows:
+• Task number (T1-T4)
+• Current file name with size
+• Current processing stage
+
+RESOURCE USAGE SECTION
+----------------------
+• System RAM: Total system memory usage with color indicator
+  - Green (●): <60% - healthy
+  - Orange (●): 60-80% - moderate
+  - Red (●): >80% - high usage
+
+• App RAM: Memory used by the application
+
+• Budget: RAM allocation for processing
+  - Primary: xx%/40% (heavy file workers)
+  - Quick: xx%/10% (light file workers)
+  - Total: xx%/50% (combined budget)
+
+QUEUE & MODE SECTION
+--------------------
+• Heavy: Number of large files (≥200 MB) in queue
+• Light: Number of small files (<200 MB) in queue
+• Done: Completed/Total count
+
+• Multi-Task checkbox: Toggle between parallel and sequential mode
+
+
+================================================================================
+              SECTION 7: SHARED VM MODE (NEW IN V2.1)
+================================================================================
+
+WHAT IS SHARED VM MODE?
+-----------------------
+Shared VM Mode optimizes PDF Concatenator for Virtual Machines shared by 
+multiple users. It reduces RAM usage and prevents resource contention.
+
+KEY FEATURES
+------------
+1. REDUCED RAM BUDGET (40% instead of 50%)
+   • Leaves more memory for other users on the VM
+   • Configure via: global_ram_percent in config.ini
+
+2. EXCLUSIVE MODE FOR LARGE FILES
+   • Files ≥200 MB get exclusive processing
+   • Other workers pause until large file completes
+   • Ensures maximum resources for heavy files
+   • Configure threshold: exclusive_mode_threshold_mb
+
+3. SKIP LINEARIZATION FOR HUGE FILES
+   • Files ≥800 MB skip PDF linearization
+   • Avoids 5GB+ RAM spikes during save
+   • Output files work normally, just not "web-optimized"
+   • Configure threshold: skip_linearize_above_mb
+
+4. SMART MEMORY ESTIMATION  
+   • Huge files (≥500 MB) use 5.5× size estimate
+   • Accurately reflects linearization RAM needs
+   • Prevents out-of-memory crashes
+
+CONFIG.INI SETTINGS
+-------------------
+[ParallelProcessing]
+global_ram_percent = 40              ; 40% for shared VMs (default)
+exclusive_mode_threshold_mb = 200    ; Files ≥200 MB trigger exclusive mode
+skip_linearize_above_mb = 800        ; Files ≥800 MB skip linearization
+
+WHEN TO USE
+-----------
+• Processing on shared VM with other users
+• Handling files >500 MB regularly
+• Experiencing RAM-related crashes
+• Need reliable processing over speed
+
+
+================================================================================
+                    SECTION 8: ERROR MESSAGES
+================================================================================
+
+COMMON MESSAGES AND MEANINGS
+----------------------------
+
+"File not found: [filename]"
+  → The ZIP file doesn't contain the expected PDF
+  → Check if ZIP structure is correct
+
+"PDF is password protected - skipped"
+  → Cannot process encrypted PDFs
+  → Remove password protection first
+
+"Permission denied - file may be open"
+  → Another application has the file open
+  → Close the file in other applications
+
+"Invalid or corrupted file"
+  → The ZIP or PDF file is damaged
+  → Try re-downloading or re-creating the file
+
+"Network error - check connection"
+  → Network drive is disconnected
+  → Verify network connectivity
+
+FAILED FILE RECOVERY
+--------------------
+When a file fails processing:
+1. The original ZIP is copied to: output_folder/failed/
+2. Error details are logged
+3. You can retry the failed files separately
+
+
+================================================================================
+                    SECTION 9: TIPS AND BEST PRACTICES
+================================================================================
+
+FOR BEST RESULTS:
+• Close PDFs in other applications before processing
+• Process 20-50 files at a time for optimal performance
+• Ensure adequate disk space (2x total input size)
+• Keep source files on local drive when possible
+• Use Multi-Task mode for large batches
+
+NETWORK DRIVES:
+• Network drives are slower - expect longer processing
+• Ensure stable network connection
+• Consider copying files locally for large batches
+
+PARALLEL PROCESSING TIPS (New in v2.0):
+• Heavy files (≥200 MB) get dedicated workers
+• Light files (<200 MB) process quickly in parallel
+• Monitor RAM usage in Performance Monitor tab
+• Switch to Sequential mode if memory issues occur
+
+
+================================================================================
+                    SECTION 10: FILE SIZE LIMITS & TIMEOUTS
+================================================================================
+
+MAXIMUM FILE SIZE
+-----------------
+• Maximum ZIP file size: 3 GB
+• Larger files will be skipped with an error message
+
+AUTOMATIC TIMEOUT BASED ON FILE SIZE
+------------------------------------
+The application automatically adjusts timeout based on file size:
+
+  Under 50 MB      : 3 minutes
+  50 - 100 MB      : 5 minutes
+  100 - 200 MB     : 7 minutes
+  200 - 500 MB     : 15 minutes
+  500 MB - 1 GB    : 25 minutes
+  1 GB - 2 GB      : 45 minutes
+  Over 2 GB        : 90 minutes
+
+These timeouts are configurable in config.ini.
+
+
+================================================================================
+                    SECTION 11: TROUBLESHOOTING
+================================================================================
+
+PROBLEM: Application won't start
+SOLUTION: 
+  • Ensure Windows 10/11 64-bit
+  • Right-click EXE and select "Run as Administrator"
+  • Check if antivirus is blocking
+
+PROBLEM: Processing is very slow
+SOLUTION:
+  • Enable Multi-Task mode in Performance Monitor
+  • Process smaller batches
+  • Copy files to local drive
+  • Check available disk space
+
+PROBLEM: Output PDF is missing sections
+SOLUTION:
+  • Check log for skipped files
+  • Ensure PDFs are not password-protected
+  • Verify source ZIP structure
+
+PROBLEM: Cannot find output folder
+SOLUTION:
+  • Look in the SAME folder as your input files
+  • Search for "Concatenate_files_" in File Explorer
+  • Click "Open Output Folder" button after processing
+
+PROBLEM: High memory usage
+SOLUTION:
+  • Monitor RAM in Performance Monitor tab
+  • Switch to Sequential mode for large files
+  • Process fewer files at once
+  • Close other applications
+
+PROBLEM: Failed files
+SOLUTION:
+  • Check the "failed" subfolder in output
+  • Review log for specific error messages
+  • Verify source ZIP files are valid
+  • Retry failed files separately
+
+================================================================================
+                         END OF DOCUMENT
+================================================================================
